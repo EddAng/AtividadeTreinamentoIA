@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>If fruta boa</title>
+  </head>
+  <body>
+    <header>
+      <nav class="navbar app-topbar border-bottom" aria-label="Barra superior">
+        <div class="container">
+          <div class="navbar-brand app-brand d-flex align-items-center gap-2 mb-0">
+            <svg
+              class="app-brand-icon"
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+              aria-hidden="true"
+            >
+              <path
+                d="M19.5 4.5C13.5 4.5 8.5 7.2 6.4 12.2C5.4 14.5 5.4 17 6.3 19.2C8.5 20.1 11 20.1 13.3 19.1C18.3 17 20.5 11.8 19.5 4.5Z"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <path
+                d="M4.5 19.5C7.6 16.4 10.6 13.4 14.5 10"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+              />
+            </svg>
+            <span class="app-brand-title">If fruta boa</span>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main class="container py-4 py-md-5 app-main">
+      <div class="app-workspace">
+        <div class="app-camera-column">
+          <section class="camera-card shadow-sm" aria-label="Câmera de inspeção">
+            <div id="camera-frame" class="camera-frame">
+              <video
+                id="camera-video"
+                class="camera-video"
+                autoplay
+                playsinline
+                muted
+              ></video>
+              <div
+                id="camera-overlay"
+                class="camera-overlay"
+                role="status"
+                aria-live="polite"
+              >
+                <p id="camera-status-text" class="camera-status-text mb-3">
+                  Solicitando permissão da câmera no navegador...
+                </p>
+                <button
+                  id="camera-retry-btn"
+                  type="button"
+                  class="btn btn-sm camera-retry-btn d-none"
+                >
+                  Tentar novamente
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <section
+            id="quality-meter"
+            class="quality-meter-card mt-3 shadow-sm is-idle"
+            role="status"
+            aria-live="polite"
+            aria-label="Medidor de qualidade da fruta"
+          >
+            <div class="meter-header d-flex align-items-center justify-content-between gap-2">
+              <span class="meter-title">Medidor de Qualidade</span>
+              <span id="meter-badge" class="meter-badge">Aguardando</span>
+            </div>
+
+            <div class="meter-scale" aria-hidden="true">
+              <div class="meter-half meter-half-bad">
+                <div id="meter-fill-bad" class="meter-fill meter-fill-bad"></div>
+              </div>
+              <div class="meter-center-divider"></div>
+              <div class="meter-half meter-half-good">
+                <div id="meter-fill-good" class="meter-fill meter-fill-good"></div>
+              </div>
+            </div>
+
+            <div class="meter-poles d-flex justify-content-between">
+              <span class="meter-pole-bad">Fruta Ruim</span>
+              <span class="meter-pole-good">Fruta Boa</span>
+            </div>
+
+            <div class="meter-result-row d-flex align-items-baseline justify-content-between gap-2 mt-2">
+              <p id="meter-message" class="meter-message mb-0">
+                Selecione uma fruta ao lado para validar a qualidade
+              </p>
+              <span id="meter-confidence" class="meter-confidence d-none"></span>
+            </div>
+          </section>
+        </div>
+
+        <aside class="app-selector-column" aria-label="Seleção de fruta">
+          <div class="fruit-selector-panel shadow-sm">
+            <h1 class="fruit-selector-heading">Fruta</h1>
+            <div
+              id="fruit-selector-list"
+              class="fruit-selector-list"
+              role="group"
+              aria-label="Selecionar fruta para validação"
+            ></div>
+          </div>
+        </aside>
+      </div>
+    </main>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

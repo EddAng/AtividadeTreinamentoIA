@@ -1,0 +1,28 @@
+# Controle de versão
+.git
+.gitignore
+
+# Ambientes virtuais e caches Python
+.venv
+venv
+__pycache__
+*.py[cod]
+*$py.class
+.pytest_cache
+.mypy_cache
+.ruff_cache
+
+# Dependências e artefatos de build Node.js / Vite
+node_modules
+frontend/node_modules
+dist
+frontend/dist
+
+# Sistema operacional e arquivos temporários/logs
+.DS_Store
+Thumbs.db
+*.log
+*.tmp
+*.swp
+*.swo
+.env
