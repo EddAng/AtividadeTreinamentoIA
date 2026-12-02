@@ -6,7 +6,15 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
 
-from app.config import get_labels_path, get_model_path, get_tomate_model_path
+from app.config import (
+    get_banana_labels_path,
+    get_banana_model_path,
+    get_labels_path,
+    get_laranja_labels_path,
+    get_laranja_model_path,
+    get_model_path,
+    get_tomate_model_path,
+)
 
 
 @dataclass(frozen=True)
@@ -51,6 +59,22 @@ def build_fruit_registry(
             enabled=True,
             model_path=resolved_tomate_model,
             labels_path=resolved_labels,
+        ),
+        "banana": FruitConfig(
+            id="banana",
+            name="Banana",
+            icon="banana",
+            enabled=True,
+            model_path=get_banana_model_path(),
+            labels_path=get_banana_labels_path(),
+        ),
+        "laranja": FruitConfig(
+            id="laranja",
+            name="Laranja",
+            icon="orange",
+            enabled=True,
+            model_path=get_laranja_model_path(),
+            labels_path=get_laranja_labels_path(),
         ),
     }
 

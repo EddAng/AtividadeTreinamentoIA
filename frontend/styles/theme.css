@@ -13,6 +13,23 @@
   --color-neutral: #8F968C;
 
   --color-neutral-soft: #EFECE6;
+  /* Paleta da banca de verdureira */
+  --color-awning-green: #A9C7A3;
+  --color-awning-cream: #FBF6E9;
+  --color-crate: #E9DCC3;
+  --color-crate-border: #CDB992;
+  --color-crate-dark: #8A6F45;
+  --color-leaf: #5B8A67;
+
+  --fruit-apple: #B85450;
+  --fruit-apple-soft: #F2C9C4;
+  --fruit-tomato: #C9503F;
+  --fruit-tomato-soft: #F5C2B6;
+  --fruit-banana: #B8962E;
+  --fruit-banana-soft: #F6E7A6;
+  --fruit-orange: #C97A2B;
+  --fruit-orange-soft: #F7D3A3;
+
   --radius-card: 16px;
   --radius-control: 12px;
   --shadow-soft: 0 4px 16px rgba(47, 58, 50, 0.05);

@@ -37,6 +37,38 @@ def get_tomate_model_path() -> Path:
     return _resolve_default_artifact("tomate.h5")
 
 
+def get_banana_model_path() -> Path:
+    """Retorna o caminho do modelo de banana, respeitando BANANA_MODEL_PATH."""
+    env_value = os.environ.get("BANANA_MODEL_PATH", "").strip()
+    if env_value:
+        return Path(env_value)
+    return _resolve_default_artifact("banana.h5")
+
+
+def get_laranja_model_path() -> Path:
+    """Retorna o caminho do modelo de laranja, respeitando LARANJA_MODEL_PATH."""
+    env_value = os.environ.get("LARANJA_MODEL_PATH", "").strip()
+    if env_value:
+        return Path(env_value)
+    return _resolve_default_artifact("laranja.h5")
+
+
+def get_banana_labels_path() -> Path:
+    """Retorna os rótulos da banana, respeitando BANANA_LABELS_PATH."""
+    env_value = os.environ.get("BANANA_LABELS_PATH", "").strip()
+    if env_value:
+        return Path(env_value)
+    return _resolve_default_artifact("labels_banana.txt")
+
+
+def get_laranja_labels_path() -> Path:
+    """Retorna os rótulos da laranja, respeitando LARANJA_LABELS_PATH."""
+    env_value = os.environ.get("LARANJA_LABELS_PATH", "").strip()
+    if env_value:
+        return Path(env_value)
+    return _resolve_default_artifact("labels_laranja.txt")
+
+
 def get_labels_path() -> Path:
     """Retorna o caminho do arquivo de rótulos, respeitando LABELS_PATH."""
     env_value = os.environ.get("LABELS_PATH", "").strip()

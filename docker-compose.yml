@@ -8,10 +8,18 @@ services:
       MODEL_PATH: /app/maca.h5
       TOMATE_MODEL_PATH: /app/tomate.h5
       LABELS_PATH: /app/labels.txt
+      BANANA_MODEL_PATH: /app/banana.h5
+      BANANA_LABELS_PATH: /app/labels_banana.txt
+      LARANJA_MODEL_PATH: /app/laranja.h5
+      LARANJA_LABELS_PATH: /app/labels_laranja.txt
     volumes:
       - ./maca.h5:/app/maca.h5:ro
       - ./tomate.h5:/app/tomate.h5:ro
       - ./labels.txt:/app/labels.txt:ro
+      - ./banana.h5:/app/banana.h5:ro
+      - ./labels_banana.txt:/app/labels_banana.txt:ro
+      - ./laranja.h5:/app/laranja.h5:ro
+      - ./labels_laranja.txt:/app/labels_laranja.txt:ro
     healthcheck:
       test:
         [

@@ -337,6 +337,18 @@ def test_maca_and_tomate_routing_isolated_smoothing_and_reset(
             "icon": "tomato",
             "enabled": True,
         },
+        {
+            "id": "banana",
+            "name": "Banana",
+            "icon": "banana",
+            "enabled": True,
+        },
+        {
+            "id": "laranja",
+            "name": "Laranja",
+            "icon": "orange",
+            "enabled": True,
+        },
     ]
 
     # Roteamento independente para maçã e tomate
