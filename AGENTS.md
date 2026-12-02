@@ -5,9 +5,9 @@ Este documento define os agentes especializados responsáveis pelo desenvolvimen
 ## 1. Diretrizes Gerais (Válidas para Todos os Agentes)
 
 1. **Fonte única de verdade:** antes de iniciar qualquer implementação ou ajuste, leia integralmente `rules.md` na raiz do repositório. Todas as decisões visuais, funcionais, de pré-processamento e de contrato HTTP definidas em `rules.md` são obrigatórias.
-2. **Proteção de artefatos:** os arquivos `keras_model.h5` e `labels.txt` na raiz do projeto são **somente leitura**. Nenhum agente tem permissão para alterá-los, sobrescrevê-los, movê-los ou retreiná-los.
+2. **Proteção de artefatos:** os arquivos `maca.h5`, `tomate.h5` e `labels.txt` na raiz do projeto são **somente leitura**. Nenhum agente tem permissão para alterá-los, sobrescrevê-los, movê-los ou retreiná-los.
 3. **Escopo estrito:** a aplicação é uma **página web única**, **sem tela de login**, voltada para verdureira, com tema simplista e sem cores fortes.
-4. **Validação orientada à seleção de fruta:** a inferência só deve ocorrer quando uma fruta (atualmente **Maçã**) estiver selecionada pelo usuário, preservando a arquitetura extensível para futuras frutas.
+4. **Validação orientada à seleção de fruta:** a inferência só deve ocorrer quando uma fruta (atualmente **Maçã** e **Tomate**) estiver selecionada pelo usuário, preservando a arquitetura extensível para futuras frutas.
 5. **Execução em Docker obrigatória:** a aplicação e todas as suas dependências (Python, TensorFlow, FastAPI, Node.js, TypeScript, Vite e Nginx) devem rodar em contêineres Docker via `docker-compose.yml`, sem exigir que o usuário baixe ou instale essas ferramentas manualmente na máquina hospedeira.
 6. **Idioma:** interface, mensagens de erro ao usuário, comentários relevantes e documentação devem estar em **português do Brasil**.
 7. **Respeito ao ownership de pastas:** cada agente deve editar apenas os arquivos sob sua responsabilidade, evitando conflitos diretos entre back-end e front-end.
@@ -16,7 +16,7 @@ Este documento define os agentes especializados responsáveis pelo desenvolvimen
 
 | Caminho | Responsável | Observação |
 | :--- | :--- | :--- |
-| `keras_model.h5`, `labels.txt` | Somente leitura | Artefatos pré-existentes na raiz (montados como `:ro` no Docker) |
+| `maca.h5`, `tomate.h5`, `labels.txt` | Somente leitura | Artefatos pré-existentes na raiz (montados como `:ro` no Docker) |
 | `rules.md`, `AGENTS.md` | Contrato compartilhado | Alterar apenas mediante alinhamento entre agentes/coordenação |
 | `docker-compose.yml`, `.dockerignore` | Orquestração compartilhada | Alinhados à seção 6 de `rules.md` (`backend:8000` e `frontend:8080`) |
 | `backend/**` (incl. `backend/Dockerfile`) | **Desenvolvedor Python** (`python-ml-dev`) | API FastAPI, pré-processamento, inferência, contêiner Python e testes |
@@ -27,7 +27,7 @@ Este documento define os agentes especializados responsáveis pelo desenvolvimen
 ## 2. Agente 1 — Desenvolvedor Python (`python-ml-dev`)
 
 ### Perfil e Missão
-Engenheiro(a) Python especialista em integração de modelos Keras/TensorFlow e APIs web com FastAPI. Sua missão é carregar e validar com segurança o modelo treinado (`keras_model.h5` e `labels.txt`), implementar o pipeline exato de pré-processamento/inferência, disponibilizar uma API REST estável e extensível para múltiplas frutas e empacotá-la em seu contêiner Docker.
+Engenheiro(a) Python especialista em integração de modelos Keras/TensorFlow e APIs web com FastAPI. Sua missão é carregar e validar com segurança os modelos treinados (`maca.h5`, `tomate.h5` e `labels.txt`), implementar o pipeline exato de pré-processamento/inferência, disponibilizar uma API REST estável e extensível para múltiplas frutas e empacotá-la em seu contêiner Docker.
 
 ### Escopo de Atuação
 - **Pode criar e editar:**
@@ -45,17 +45,17 @@ Engenheiro(a) Python especialista em integração de modelos Keras/TensorFlow e 
   - `backend/tests/**`
 - **Não deve modificar:**
   - Qualquer arquivo em `frontend/`
-  - `keras_model.h5` e `labels.txt`
+  - `maca.h5`, `tomate.h5` e `labels.txt`
 
 ### Responsabilidades Técnicas Obrigatórias
 1. **Integração com o modelo treinado (`classifier.py`):**
-   - Resolver os caminhos de `keras_model.h5` e `labels.txt` com `pathlib.Path` a partir da raiz do projeto (`config.py`), suportando variáveis de ambiente opcionais `MODEL_PATH` e `LABELS_PATH` para montagem somente leitura (`:ro`) no Docker.
+   - Resolver os caminhos de `maca.h5`, `tomate.h5` e `labels.txt` com `pathlib.Path` a partir da raiz do projeto (`config.py`), suportando variáveis de ambiente opcionais `MODEL_PATH`, `TOMATE_MODEL_PATH` e `LABELS_PATH` para montagem somente leitura (`:ro`) no Docker.
    - Ler `labels.txt` dinamicamente (suportando `0 Boa` / `1 Ruim` e rótulos simples), sem hardcode.
-   - Carregar `keras_model.h5` uma única vez na inicialização do servidor com `compile=False`, garantindo compatibilidade com Keras 3 para camadas legadas `DepthwiseConv2D` (`groups=1`).
+   - Carregar `maca.h5` e `tomate.h5` uma única vez na inicialização do servidor com `compile=False`, garantindo compatibilidade com Keras 3 para camadas legadas `DepthwiseConv2D` (`groups=1`).
    - Implementar exatamente o pré-processamento de `rules.md`: conversão `RGB` → *center crop* quadrado → redimensionamento `224x224` (`LANCZOS`) → `float32` → normalização `(arr / 127.5) - 1.0` → shape `(1, 224, 224, 3)`.
    - Usar chamada direta `model(tensor, training=False)` e aplicar suavização por média móvel configurável + limiar de confiança (`0.55`).
 2. **Registro extensível de frutas (`fruits.py`):**
-   - Centralizar as frutas suportadas em um registro estruturado contendo inicialmente `"maca"` (`Maçã`, `icon: "apple"`, `enabled: true`) associada a `keras_model.h5` e `labels.txt`.
+   - Centralizar as frutas suportadas em um registro estruturado contendo `"maca"` (`Maçã`, `icon: "apple"`, `enabled: true`) associada a `maca.h5` e `labels.txt`, e `"tomate"` (`Tomate`, `icon: "tomato"`, `enabled: true`) associada a `tomate.h5` e `labels.txt`.
    - Validar o campo `fruit` recebido em `POST /api/predict` e retornar HTTP `400` se a fruta não estiver cadastrada ou estiver desabilitada.
 3. **API HTTP (`routes/predict.py`, `schemas.py`, `main.py`):**
    - Implementar integralmente os endpoints `GET /api/health`, `GET /api/fruits`, `POST /api/predict` e `POST /api/predict/reset` conforme os schemas JSON definidos em `rules.md`.
@@ -70,7 +70,7 @@ Engenheiro(a) Python especialista em integração de modelos Keras/TensorFlow e 
 
 ### Critérios de Entrega do Agente Python
 - `pytest` (incluindo via `docker compose run --rm backend pytest`) executa com 100% de aprovação.
-- `backend/Dockerfile` constrói sem erros e responde em `http://localhost:8000/api/health` com `keras_model.h5` e `labels.txt` montados como `:ro`.
+- `backend/Dockerfile` constrói sem erros e responde em `http://localhost:8000/api/health` com `maca.h5`, `tomate.h5` e `labels.txt` montados como `:ro`.
 - `GET /api/health`, `GET /api/fruits`, `POST /api/predict` e `POST /api/predict/reset` obedecem exatamente aos contratos de `rules.md`.
 - Nenhum arquivo de `frontend/` ou artefato de modelo foi modificado.
 
@@ -95,7 +95,7 @@ Desenvolvedor(a) Front-end especialista em TypeScript, Bootstrap 5 e interfaces 
   - `frontend/src/**` (`main.ts`, `types/`, `services/`, `components/`)
 - **Não deve modificar:**
   - Qualquer arquivo em `backend/`
-  - `keras_model.h5` e `labels.txt`
+  - `maca.h5`, `tomate.h5` e `labels.txt`
 
 ### Responsabilidades Técnicas Obrigatórias
 1. **Separação estrita de arquivos:**
@@ -109,7 +109,7 @@ Desenvolvedor(a) Front-end especialista em TypeScript, Bootstrap 5 e interfaces 
    - **Tela única sem login:** nenhuma tela de login, autenticação ou navegação secundária.
    - **Top Bar única:** tema suave de verdureira com o título **`If fruta boa`** em verde suave (`--color-brand`), sem cores fortes.
    - **Câmera central (`1:1`):** implementar em `services/camera.ts` o pedido de permissão no navegador via `navigator.mediaDevices.getUserMedia`, exibindo estados claros para solicitação, vídeo ativo, permissão negada (com botão de nova tentativa) e indisponibilidade.
-   - **Botão à direita com ícone de maçã (`components/fruitSelector.ts`):** posicionar imediatamente à direita do quadrado da câmera com ícone SVG minimalista de maçã e rótulo `Maçã`. Renderizar a lista a partir de `GET /api/fruits` (com fallback seguro para `Maçã`) para suportar futuras frutas.
+   - **Botões à direita com ícones de fruta (`components/fruitSelector.ts`):** posicionar imediatamente à direita do quadrado da câmera com ícones SVG minimalistas (`Maçã` e `Tomate` abaixo). Renderizar a lista a partir de `GET /api/fruits` (com fallback seguro para `Maçã` e `Tomate`) para suportar futuras frutas.
    - **Regra de disparo da validação:** iniciar o envio de frames **exclusivamente** quando o botão da maçã estiver selecionado (`aria-pressed="true"`). Ao desselecionar, interromper o loop, abortar requisições pendentes, chamar `POST /api/predict/reset` e devolver o medidor ao estado neutro.
    - **Medidor abaixo da câmera (`components/qualityMeter.ts`):** apresentar visualmente **Fruta Boa** (verde suave), **Fruta Ruim** (terracota suave), **Leitura incerta** ou **Aguardando seleção**, com percentual de confiança e atributos de acessibilidade (`role="status"`, `aria-live="polite"`).
 3. **Integração resiliente com a API (`services/api.ts`):**
@@ -141,4 +141,4 @@ Desenvolvedor(a) Front-end especialista em TypeScript, Bootstrap 5 e interfaces 
    - **Desenvolvedor Python:** registrar a nova fruta e seu modelo/rótulos em `backend/app/fruits.py` (e montar o novo arquivo como `:ro` em `docker-compose.yml`, se houver novo modelo).
    - **Desenvolvedor Web:** adicionar o ícone correspondente no mapeamento de ícones em `frontend/src/components/fruitSelector.ts`, mantendo o mesmo fluxo de seleção e validação.
 4. **Validação ponta a ponta (via Docker):**
-   - Executar `docker compose up --build` na raiz do projeto (sem instalar Python ou Node.js no host), abrir `http://localhost:8080`, conceder permissão à câmera no navegador, verificar que nada é validado antes do clique, selecionar **Maçã** à direita da câmera e confirmar a atualização suave e contínua do medidor abaixo da câmera.
+   - Executar `docker compose up --build` na raiz do projeto (sem instalar Python ou Node.js no host), abrir `http://localhost:8080`, conceder permissão à câmera no navegador, verificar que nada é validado antes do clique, selecionar **Maçã** ou **Tomate** à direita da câmera e confirmar a atualização suave e contínua do medidor abaixo da câmera.

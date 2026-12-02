@@ -7,7 +7,7 @@ Aplicação web simples e prática para **validação visual da qualidade de fru
 ## O que é a aplicação
 
 - **Tela única sem login:** interface direta, com tema leve de verdureira e sem cores fortes, pensada para uso rápido no dia a dia.
-- **Validação sob seleção:** a câmera aparece em destaque no centro da tela e a análise só começa quando o usuário clica no botão da fruta à direita (atualmente **Maçã**).
+- **Validação sob seleção:** a câmera aparece em destaque no centro da tela e a análise só começa quando o usuário clica no botão da fruta à direita (atualmente **Maçã** e **Tomate**).
 - **Medidor em tempo real:** logo abaixo da câmera, o medidor indica se a fruta está **Fruta Boa**, **Fruta Ruim** ou se a leitura ainda está incerta, com suavização contínua dos resultados.
 
 ---
@@ -16,8 +16,9 @@ Aplicação web simples e prática para **validação visual da qualidade de fru
 
 ```text
 AtividadeTreinamentoIA/
-├── keras_model.h5          # Modelo treinado (somente leitura)
-├── labels.txt              # Rótulos das classes do modelo (somente leitura)
+├── maca.h5                 # Modelo treinado da maçã (somente leitura)
+├── tomate.h5               # Modelo treinado do tomate (somente leitura)
+├── labels.txt              # Rótulos das classes dos modelos (somente leitura)
 ├── docker-compose.yml      # Orquestração dos contêineres backend e frontend
 ├── .dockerignore           # Arquivos ignorados no build Docker
 ├── README.md               # Documentação do projeto
@@ -70,7 +71,7 @@ Na raiz do projeto (`AtividadeTreinamentoIA/`), execute:
   docker compose down
   ```
 
-> O Docker Compose sobe primeiro o serviço `backend` (porta `8000`, montando `keras_model.h5` e `labels.txt` em modo somente leitura `:ro`) e aguarda o `healthcheck` ficar saudável antes de liberar o `frontend` (porta `8080`).
+> O Docker Compose sobe primeiro o serviço `backend` (porta `8000`, montando `maca.h5`, `tomate.h5` e `labels.txt` em modo somente leitura `:ro`) e aguarda o `healthcheck` ficar saudável antes de liberar o `frontend` (porta `8080`).
 
 ---
 
@@ -80,9 +81,9 @@ Na raiz do projeto (`AtividadeTreinamentoIA/`), execute:
    `http://localhost:8080`
 2. Quando solicitado pelo navegador, **permita o acesso à câmera**.
 3. Aponte a câmera para a fruta desejada. Antes de selecionar uma fruta, nenhuma análise é enviada ao servidor.
-4. Clique no botão **Maçã** à direita da câmera para iniciar a validação contínua.
+4. Clique no botão **Maçã** ou **Tomate** à direita da câmera para iniciar a validação contínua.
 5. Acompanhe o resultado no **Medidor de Qualidade** abaixo da câmera (**Fruta Boa**, **Fruta Ruim** ou leitura incerta com percentual de confiança).
-6. Clique novamente no botão **Maçã** para pausar a validação e reiniciar o medidor.
+6. Clique novamente no botão da fruta selecionada para pausar a validação e reiniciar o medidor.
 
 ---
 

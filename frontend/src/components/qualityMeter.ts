@@ -63,10 +63,10 @@ export class QualityMeter {
       case "uncertain": {
         this.rootEl.classList.add("is-uncertain");
         this.badgeEl.textContent = "Incerto";
-        this.messageEl.textContent =
-          state.fruitId === "maca"
-            ? "Posicione a maçã na câmera (leitura incerta)"
-            : `Posicione ${state.fruitName.toLowerCase()} na câmera (leitura incerta)`;
+        this.messageEl.textContent = this.formatUncertainMessage(
+          state.fruitId,
+          state.fruitName,
+        );
         this.setConfidence(null);
         this.setBars(0, 0);
         break;
@@ -98,6 +98,16 @@ export class QualityMeter {
         break;
       }
     }
+  }
+
+  private formatUncertainMessage(fruitId: string, fruitName: string): string {
+    if (fruitId === "maca") {
+      return "Posicione a maçã na câmera (leitura incerta)";
+    }
+    if (fruitId === "tomate") {
+      return "Posicione o tomate na câmera (leitura incerta)";
+    }
+    return `Posicione a fruta (${fruitName}) na câmera (leitura incerta)`;
   }
 
   private setConfidence(value: string | null): void {

@@ -327,12 +327,12 @@ def _load_legacy_teachable_machine_h5(
 
 
 def load_teachable_machine_model(model_path: Path | None = None) -> Any:
-    """Carrega ``keras_model.h5`` com compatibilidade para Keras 3 / Teachable Machine."""
+    """Carrega ``maca.h5`` (ou o modelo informado) com compatibilidade para Keras 3 / Teachable Machine."""
     path = Path(model_path) if model_path is not None else get_model_path()
     if not path.is_file():
         raise FileNotFoundError(
             f"Modelo não encontrado em: {path}. "
-            "Verifique se 'keras_model.h5' está montado corretamente."
+            f"Verifique se '{path.name}' está montado corretamente."
         )
 
     try:

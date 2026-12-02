@@ -6,7 +6,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
 
-from app.config import get_labels_path, get_model_path
+from app.config import get_labels_path, get_model_path, get_tomate_model_path
 
 
 @dataclass(frozen=True)
@@ -24,9 +24,15 @@ class FruitConfig:
 def build_fruit_registry(
     model_path: Path | None = None,
     labels_path: Path | None = None,
+    tomate_model_path: Path | None = None,
 ) -> dict[str, FruitConfig]:
     """Constrói o catálogo de frutas utilizando os caminhos configurados."""
     resolved_model = model_path if model_path is not None else get_model_path()
+    resolved_tomate_model = (
+        tomate_model_path
+        if tomate_model_path is not None
+        else get_tomate_model_path()
+    )
     resolved_labels = labels_path if labels_path is not None else get_labels_path()
 
     return {
@@ -36,6 +42,14 @@ def build_fruit_registry(
             icon="apple",
             enabled=True,
             model_path=resolved_model,
+            labels_path=resolved_labels,
+        ),
+        "tomate": FruitConfig(
+            id="tomate",
+            name="Tomate",
+            icon="tomato",
+            enabled=True,
+            model_path=resolved_tomate_model,
             labels_path=resolved_labels,
         ),
     }

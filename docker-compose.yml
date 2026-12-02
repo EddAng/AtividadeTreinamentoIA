@@ -5,10 +5,12 @@ services:
     ports:
       - "8000:8000"
     environment:
-      MODEL_PATH: /app/keras_model.h5
+      MODEL_PATH: /app/maca.h5
+      TOMATE_MODEL_PATH: /app/tomate.h5
       LABELS_PATH: /app/labels.txt
     volumes:
-      - ./keras_model.h5:/app/keras_model.h5:ro
+      - ./maca.h5:/app/maca.h5:ro
+      - ./tomate.h5:/app/tomate.h5:ro
       - ./labels.txt:/app/labels.txt:ro
     healthcheck:
       test:
@@ -21,7 +23,7 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
-      start_period: 40s
+      start_period: 60s
 
   frontend:
     build:

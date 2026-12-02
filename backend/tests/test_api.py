@@ -10,8 +10,13 @@ import pytest
 from fastapi.testclient import TestClient
 from PIL import Image
 
-from app.config import MAX_UPLOAD_SIZE_BYTES, get_labels_path, get_model_path
-from app.fruits import FruitConfig
+from app.config import (
+    MAX_UPLOAD_SIZE_BYTES,
+    get_labels_path,
+    get_model_path,
+    get_tomate_model_path,
+)
+from app.fruits import FruitConfig, build_fruit_registry
 from app.services.classifier import ClassifierManager, FruitQualityClassifier
 from main import create_app
 
@@ -271,22 +276,161 @@ def test_reset_accepts_form_field_and_cors_headers() -> None:
     assert resp_cors.headers.get("access-control-allow-origin") == "http://localhost:8080"
 
 
+def test_maca_and_tomate_routing_isolated_smoothing_and_reset(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("TOMATE_MODEL_PATH", "/tmp/env_tomate.h5")
+    assert get_tomate_model_path() == Path("/tmp/env_tomate.h5")
+
+    registry = build_fruit_registry(
+        model_path=Path("/tmp/fake_maca.h5"),
+        labels_path=Path("/tmp/fake_labels.txt"),
+        tomate_model_path=Path("/tmp/fake_tomate.h5"),
+    )
+    assert registry["tomate"].model_path == Path("/tmp/fake_tomate.h5")
+    assert registry["tomate"].labels_path == Path("/tmp/fake_labels.txt")
+
+    fake_maca = StaticFakeModel([0.90, 0.10])
+    fake_tomate = StaticFakeModel([0.10, 0.90])
+
+    manager = ClassifierManager()
+    manager.register_classifier(
+        "maca",
+        FruitQualityClassifier(
+            model=fake_maca,
+            labels=["Boa", "Ruim"],
+            smoothing_window=5,
+            confidence_threshold=0.55,
+        ),
+    )
+    manager.register_classifier(
+        "tomate",
+        FruitQualityClassifier(
+            model=fake_tomate,
+            labels=["Boa", "Ruim"],
+            smoothing_window=5,
+            confidence_threshold=0.55,
+        ),
+    )
+
+    app = create_app(
+        classifier_manager=manager,
+        fruit_registry=registry,
+        load_models_on_startup=False,
+    )
+    client = TestClient(app)
+    sample_jpeg = _make_jpeg_bytes()
+
+    # GET /api/fruits deve retornar maca seguida de tomate
+    fruits_resp = client.get("/api/fruits")
+    assert fruits_resp.status_code == 200
+    assert fruits_resp.json()["fruits"] == [
+        {
+            "id": "maca",
+            "name": "Maçã",
+            "icon": "apple",
+            "enabled": True,
+        },
+        {
+            "id": "tomate",
+            "name": "Tomate",
+            "icon": "tomato",
+            "enabled": True,
+        },
+    ]
+
+    # Roteamento independente para maçã e tomate
+    maca_resp_1 = client.post(
+        "/api/predict",
+        data={"fruit": "maca"},
+        files={"file": ("maca.jpg", sample_jpeg, "image/jpeg")},
+    )
+    assert maca_resp_1.status_code == 200
+    maca_body_1 = maca_resp_1.json()
+    assert maca_body_1["fruit"] == "maca"
+    assert maca_body_1["label"] == "Boa"
+    assert maca_body_1["status"] == "good"
+    assert maca_body_1["confidence"] == pytest.approx(0.90, abs=1e-4)
+
+    tomate_resp_1 = client.post(
+        "/api/predict",
+        data={"fruit": "tomate"},
+        files={"file": ("tomate.jpg", sample_jpeg, "image/jpeg")},
+    )
+    assert tomate_resp_1.status_code == 200
+    tomate_body_1 = tomate_resp_1.json()
+    assert tomate_body_1["fruit"] == "tomate"
+    assert tomate_body_1["label"] == "Ruim"
+    assert tomate_body_1["status"] == "bad"
+    assert tomate_body_1["confidence"] == pytest.approx(0.90, abs=1e-4)
+
+    # Acumula uma segunda leitura "Boa" na maçã
+    maca_resp_2 = client.post(
+        "/api/predict",
+        data={"fruit": "maca"},
+        files={"file": ("maca2.jpg", sample_jpeg, "image/jpeg")},
+    )
+    assert maca_resp_2.status_code == 200
+
+    # Altera as saídas dos modelos e reseta apenas o tomate
+    fake_maca.set_probs([0.20, 0.80])
+    fake_tomate.set_probs([0.85, 0.15])
+
+    reset_resp = client.post("/api/predict/reset?fruit=tomate")
+    assert reset_resp.status_code == 200
+    assert reset_resp.json() == {"status": "reset"}
+
+    # Tomate foi resetado: nova leitura [0.85, 0.15] vale imediatamente
+    tomate_resp_2 = client.post(
+        "/api/predict",
+        data={"fruit": "tomate"},
+        files={"file": ("tomate2.jpg", sample_jpeg, "image/jpeg")},
+    )
+    assert tomate_resp_2.status_code == 200
+    tomate_body_2 = tomate_resp_2.json()
+    assert tomate_body_2["fruit"] == "tomate"
+    assert tomate_body_2["label"] == "Boa"
+    assert tomate_body_2["status"] == "good"
+    assert tomate_body_2["confidence"] == pytest.approx(0.85, abs=1e-4)
+
+    # Maçã preservou o histórico: média de [0.90, 0.90, 0.20] = 0.6667 ("Boa")
+    maca_resp_3 = client.post(
+        "/api/predict",
+        data={"fruit": "maca"},
+        files={"file": ("maca3.jpg", sample_jpeg, "image/jpeg")},
+    )
+    assert maca_resp_3.status_code == 200
+    maca_body_3 = maca_resp_3.json()
+    assert maca_body_3["fruit"] == "maca"
+    assert maca_body_3["label"] == "Boa"
+    assert maca_body_3["status"] == "good"
+    assert maca_body_3["confidence"] == pytest.approx((0.90 + 0.90 + 0.20) / 3.0, abs=1e-4)
+
+
 def test_real_app_integration_if_artifacts_exist() -> None:
     if not get_model_path().is_file() or not get_labels_path().is_file():
         pytest.skip("Artefatos reais não disponíveis para teste de integração.")
+
+    tomate_model_available = get_tomate_model_path().is_file()
 
     app = create_app()
     with TestClient(app) as client:
         health = client.get("/api/health")
         assert health.status_code == 200
         health_data = health.json()
-        assert health_data["status"] == "ok"
-        assert health_data["model_loaded"] is True
+        if tomate_model_available:
+            assert health_data["status"] == "ok"
+            assert health_data["model_loaded"] is True
+        else:
+            assert health_data["status"] == "degraded"
+            assert health_data["model_loaded"] is False
         assert health_data["labels_count"] >= 2
 
         fruits = client.get("/api/fruits")
         assert fruits.status_code == 200
-        assert any(item["id"] == "maca" and item["enabled"] for item in fruits.json()["fruits"])
+        fruits_list = fruits.json()["fruits"]
+        assert any(item["id"] == "maca" and item["enabled"] for item in fruits_list)
+        assert any(item["id"] == "tomate" and item["enabled"] for item in fruits_list)
 
         predict = client.post(
             "/api/predict",
@@ -298,6 +442,24 @@ def test_real_app_integration_if_artifacts_exist() -> None:
         assert payload["fruit"] == "maca"
         assert payload["status"] in ("good", "bad", "uncertain")
         assert 0.0 <= payload["confidence"] <= 1.0
+
+        if tomate_model_available:
+            predict_tomate = client.post(
+                "/api/predict",
+                data={"fruit": "tomate"},
+                files={
+                    "file": (
+                        "tomate.jpg",
+                        _make_jpeg_bytes((195, 45, 35)),
+                        "image/jpeg",
+                    )
+                },
+            )
+            assert predict_tomate.status_code == 200
+            tomate_payload = predict_tomate.json()
+            assert tomate_payload["fruit"] == "tomate"
+            assert tomate_payload["status"] in ("good", "bad", "uncertain")
+            assert 0.0 <= tomate_payload["confidence"] <= 1.0
 
         reset = client.post("/api/predict/reset")
         assert reset.status_code == 200

@@ -11,7 +11,7 @@
 
 1. **Tela única obrigatória:** toda a experiência do usuário acontece em uma única página (`frontend/index.html`). Não deve existir roteamento multipágina, menu lateral, modal complexo ou fluxos secundários.
 2. **Sem tela de login:** é **proibido** criar autenticação, login, cadastro de usuários, sessão de conta ou controle de permissões de usuário.
-3. **Objetivo principal:** permitir que uma pessoa em uma verdureira visualize a câmera no navegador, selecione a fruta desejada (inicialmente **Maçã**) no botão à direita da câmera e acompanhe em tempo real, no medidor abaixo da câmera, se a fruta está **Boa** ou **Ruim** com base no modelo já treinado (`keras_model.h5` e `labels.txt`).
+3. **Objetivo principal:** permitir que uma pessoa em uma verdureira visualize a câmera no navegador, selecione a fruta desejada (atualmente **Maçã** e **Tomate**) nos botões à direita da câmera e acompanhe em tempo real, no medidor abaixo da câmera, se a fruta está **Boa** ou **Ruim** com base nos modelos já treinados (`maca.h5`, `tomate.h5` e `labels.txt`).
 4. **Abertura para futuras frutas:** a arquitetura (tanto no back-end Python quanto no front-end TypeScript) deve ser orientada a um registro de frutas. O sistema **somente deve executar a validação quando uma fruta estiver selecionada**, deixando o projeto pronto para receber novas frutas no futuro sem quebrar o layout nem a API.
 5. **Execução containerizada obrigatória (Docker):** toda a aplicação e todas as ferramentas necessárias (Python, TensorFlow/Keras, FastAPI, Node.js, TypeScript, Vite e Nginx) devem rodar em **contêineres Docker** orquestrados por `docker-compose.yml`, eliminando a necessidade de baixar ou instalar essas ferramentas manualmente no computador hospedeiro (exigindo apenas Docker com Docker Compose).
 
@@ -23,11 +23,12 @@ Os seguintes arquivos existirão na raiz do projeto e devem ser consumidos diret
 
 | Arquivo | Função | Regra Obrigatória |
 | :--- | :--- | :--- |
-| `keras_model.h5` | Modelo Keras/Teachable Machine já treinado (entrada `[None, 224, 224, 3]`, `float32`, contendo camadas `DepthwiseConv2D`). | **Somente leitura.** Carregar uma única vez na inicialização da aplicação. |
+| `maca.h5` | Modelo Keras/Teachable Machine já treinado para maçã (entrada `[None, 224, 224, 3]`, `float32`, contendo camadas `DepthwiseConv2D`). | **Somente leitura.** Carregar uma única vez na inicialização da aplicação. |
+| `tomate.h5` | Modelo Keras/Teachable Machine já treinado para tomate (entrada `[None, 224, 224, 3]`, `float32`, contendo camadas `DepthwiseConv2D`). | **Somente leitura.** Carregar uma única vez na inicialização da aplicação. |
 | `labels.txt` | Rótulos das classes treinadas (ex.: `0 Boa`, `1 Ruim`). | **Somente leitura e leitura dinâmica obrigatória.** Nunca fixar os nomes das classes manualmente no código. |
 
-- Todos os caminhos para `keras_model.h5` e `labels.txt` devem ser resolvidos com `pathlib.Path` em relação à raiz do repositório, suportando sobrescrita opcional por variáveis de ambiente (`MODEL_PATH` e `LABELS_PATH`) para integração limpa com volumes Docker.
-- Na execução em Docker, `keras_model.h5` e `labels.txt` devem ser montados como **volumes somente leitura (`:ro`)** no contêiner do back-end, nunca embutidos de forma mutável nem alterados pelo contêiner.
+- Todos os caminhos para `maca.h5`, `tomate.h5` e `labels.txt` devem ser resolvidos com `pathlib.Path` em relação à raiz do repositório, suportando sobrescrita opcional por variáveis de ambiente (`MODEL_PATH`, `TOMATE_MODEL_PATH` e `LABELS_PATH`) para integração limpa com volumes Docker.
+- Na execução em Docker, `maca.h5`, `tomate.h5` e `labels.txt` devem ser montados como **volumes somente leitura (`:ro`)** no contêiner do back-end, nunca embutidos de forma mutável nem alterados pelo contêiner.
 - Se algum dos arquivos estiver ausente na inicialização ou durante uma requisição, o back-end deve responder com mensagem de erro clara (HTTP `503 Service Unavailable`) sem encerrar abruptamente com stack trace bruto para o usuário.
 
 ---
@@ -117,7 +118,7 @@ A página deve transmitir leveza, limpeza e identidade de verdureira/feira orgâ
 
 ## 4. Regras de Pré-processamento e Inferência (Python)
 
-Para garantir fidelidade total ao treinamento do modelo `keras_model.h5` (Teachable Machine):
+Para garantir fidelidade total ao treinamento dos modelos `maca.h5` e `tomate.h5` (Teachable Machine):
 
 1. **Decodificação da imagem recebida:** abrir o arquivo enviado com `Pillow` (`PIL.Image`) e converter obrigatoriamente para `RGB`.
 2. **Recorte quadrado central (*center crop*):** extrair o maior quadrado central sem distorcer a proporção da fruta.
@@ -128,14 +129,14 @@ Para garantir fidelidade total ao treinamento do modelo `keras_model.h5` (Teacha
    tensor = np.expand_dims(normalized, axis=0)  # shape: (1, 224, 224, 3)
    ```
 5. **Compatibilidade Keras 3 / TensorFlow:**
-   - Carregar `keras_model.h5` com `compile=False`.
+   - Carregar `maca.h5` e `tomate.h5` com `compile=False`.
    - Tratar a incompatibilidade conhecida de modelos Teachable Machine no Keras 3 envolvendo `DepthwiseConv2D` com o argumento legado `groups=1`, usando `custom_objects` compatível (ou fallback estruturado de carregamento de pesos HDF5).
 6. **Desempenho e estabilidade:**
    - Executar inferência direta (`model(tensor, training=False)`) em vez de `model.predict(...)` a cada requisição para reduzir latência e uso de memória.
    - Aplicar suavização por média móvel dos últimos `N` frames (padrão `N = 5`) por fruta/sessão, com suporte a reinicialização (`POST /api/predict/reset`) quando o usuário desselecionar ou trocar de fruta.
    - Aplicar limiar configurável de confiança mínima (padrão `0.55`) para definir `is_confident`.
 7. **Registro extensível de frutas (`backend/app/fruits.py`):**
-   - Mapear identificadores de fruta para suas configurações de modelo e rótulos (inicialmente `"maca"` → `keras_model.h5` e `labels.txt`).
+   - Mapear identificadores de fruta para suas configurações de modelo e rótulos (`"maca"` → `maca.h5` e `labels.txt`; `"tomate"` → `tomate.h5` e `labels.txt`).
    - Rejeitar com HTTP `400 Bad Request` qualquer `fruit` não registrado/não suportado.
 
 ---
@@ -145,7 +146,7 @@ Para garantir fidelidade total ao treinamento do modelo `keras_model.h5` (Teacha
 O back-end Python (`FastAPI`) deve expor os seguintes endpoints sob o prefixo `/api`, com CORS configurado para o ambiente de desenvolvimento do front-end (`Vite`):
 
 ### 5.1. `GET /api/health`
-Verifica se o serviço está ativo e se `keras_model.h5` e `labels.txt` foram carregados com sucesso.
+Verifica se o serviço está ativo e se `maca.h5`, `tomate.h5` e `labels.txt` foram carregados com sucesso.
 
 - **Resposta `200 OK`:**
   ```json
@@ -167,6 +168,12 @@ Lista as frutas disponíveis para seleção no painel lateral direito.
         "id": "maca",
         "name": "Maçã",
         "icon": "apple",
+        "enabled": true
+      },
+      {
+        "id": "tomate",
+        "name": "Tomate",
+        "icon": "tomato",
         "enabled": true
       }
     ]
@@ -197,7 +204,7 @@ Valida a qualidade da fruta selecionada a partir de um frame capturado da câmer
 - **Erros padronizados:**
   - `400 Bad Request`: fruta inválida/não selecionada ou imagem corrompida/formato não suportado.
   - `422 Unprocessable Entity`: campos obrigatórios ausentes.
-  - `503 Service Unavailable`: modelo `keras_model.h5` ou `labels.txt` indisponível.
+  - `503 Service Unavailable`: modelo (`maca.h5` / `tomate.h5`) ou `labels.txt` indisponível.
 
 ### 5.4. `POST /api/predict/reset`
 Reinicia a janela de suavização da média móvel (chamado pelo front-end ao desselecionar a fruta ou ao trocar de fruta).
@@ -226,9 +233,10 @@ A aplicação deve subir integralmente em **Docker** via `docker-compose.yml` na
    - Imagem base `python:3.11-slim` (compatível com rodas oficiais de TensorFlow/Keras sem compilação manual).
    - Instala as dependências listadas em `backend/requirements.txt` dentro da imagem e executa a API FastAPI com `uvicorn` na porta `8000` (`0.0.0.0:8000`).
    - Monta os artefatos da raiz do repositório como **volumes somente leitura (`:ro`)**:
-     - `./keras_model.h5:/app/keras_model.h5:ro`
+     - `./maca.h5:/app/maca.h5:ro`
+     - `./tomate.h5:/app/tomate.h5:ro`
      - `./labels.txt:/app/labels.txt:ro`
-   - Define variáveis de ambiente `MODEL_PATH=/app/keras_model.h5` e `LABELS_PATH=/app/labels.txt`.
+   - Define variáveis de ambiente `MODEL_PATH=/app/maca.h5`, `TOMATE_MODEL_PATH=/app/tomate.h5` e `LABELS_PATH=/app/labels.txt`.
    - Expõe `8000:8000` (opcionalmente para inspeção/diagnóstico) e define `healthcheck` consultando `GET http://localhost:8000/api/health`.
 2. **Serviço `frontend` (`frontend/Dockerfile` + `frontend/nginx.conf`):**
    - **Build *multi-stage* obrigatório:**
@@ -269,7 +277,8 @@ A aplicação deve subir integralmente em **Docker** via `docker-compose.yml` na
 
 ```text
 AtividadeTreinamentoIA/
-├── keras_model.h5                  # Modelo treinado existente (somente leitura)
+├── maca.h5                         # Modelo treinado da maçã (somente leitura)
+├── tomate.h5                       # Modelo treinado do tomate (somente leitura)
 ├── labels.txt                      # Rótulos existentes (somente leitura)
 ├── rules.md                        # Este documento de regras
 ├── AGENTS.md                       # Configuração dos agentes (Python Dev e Web Dev)
@@ -336,8 +345,8 @@ AtividadeTreinamentoIA/
 - [ ] À direita do quadrado da câmera existe um botão com ícone de maçã para selecionar a fruta.
 - [ ] O sistema **somente valida a maçã quando o botão da maçã está selecionado** e mantém arquitetura pronta para novas frutas no futuro.
 - [ ] Abaixo da câmera existe um medidor claro para **Fruta Boa** ou **Fruta Ruim** (além do estado de aguardando/incerto).
-- [ ] A avaliação utiliza Python consumindo `keras_model.h5` e `labels.txt` da raiz sem modificá-los, com pré-processamento `RGB`, *center crop* `224x224` e normalização `[-1.0, 1.0]`.
+- [ ] A avaliação utiliza Python consumindo `maca.h5`, `tomate.h5` e `labels.txt` da raiz sem modificá-los, com pré-processamento `RGB`, *center crop* `224x224` e normalização `[-1.0, 1.0]`.
 - [ ] Os arquivos seguem rigorosamente a separação entre `backend/` (Python), `frontend/index.html` (página), `frontend/styles/` (estilos) e `frontend/src/` (TypeScript).
 - [ ] Toda a aplicação e suas ferramentas sobem com um único comando `docker compose up --build`, sem necessidade de instalar Python, TensorFlow ou Node.js na máquina local.
-- [ ] Os arquivos `keras_model.h5` e `labels.txt` são montados como `:ro` no contêiner `backend`, e a página é servida em `http://localhost:8080` com proxy funcional de `/api` para `backend:8000`.
+- [ ] Os arquivos `maca.h5`, `tomate.h5` e `labels.txt` são montados como `:ro` no contêiner `backend`, e a página é servida em `http://localhost:8080` com proxy funcional de `/api` para `backend:8000`.
 - [ ] Testes automatizados do back-end (`pytest`, executável via `docker compose run --rm backend pytest`) e checagem/build do front-end (`tsc --noEmit` e `npm run build` no estágio builder do Docker) passam sem erros.

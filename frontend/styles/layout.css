@@ -156,24 +156,17 @@
 
 .fruit-selector-list {
   display: flex;
-  flex-direction: row;
-  flex-wrap: wrap;
+  flex-direction: column;
   gap: 0.625rem;
-}
-
-@media (min-width: 768px) {
-  .fruit-selector-list {
-    flex-direction: column;
-  }
 }
 
 .fruit-btn {
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   gap: 0.625rem;
   width: 100%;
-  min-width: 120px;
+  min-width: 132px;
   padding: 0.75rem 1rem;
   background-color: var(--color-surface);
   color: var(--color-text);

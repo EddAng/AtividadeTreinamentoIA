@@ -26,7 +26,15 @@ def get_model_path() -> Path:
     env_value = os.environ.get("MODEL_PATH", "").strip()
     if env_value:
         return Path(env_value)
-    return _resolve_default_artifact("keras_model.h5")
+    return _resolve_default_artifact("maca.h5")
+
+
+def get_tomate_model_path() -> Path:
+    """Retorna o caminho do modelo de tomate, respeitando TOMATE_MODEL_PATH."""
+    env_value = os.environ.get("TOMATE_MODEL_PATH", "").strip()
+    if env_value:
+        return Path(env_value)
+    return _resolve_default_artifact("tomate.h5")
 
 
 def get_labels_path() -> Path:
@@ -38,6 +46,7 @@ def get_labels_path() -> Path:
 
 
 MODEL_PATH: Path = get_model_path()
+TOMATE_MODEL_PATH: Path = get_tomate_model_path()
 LABELS_PATH: Path = get_labels_path()
 
 IMAGE_SIZE: tuple[int, int] = (224, 224)

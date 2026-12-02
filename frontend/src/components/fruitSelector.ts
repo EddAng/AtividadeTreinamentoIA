@@ -7,6 +7,14 @@ const APPLE_ICON_SVG = `
   <path d="M12 7.2C10.2 6.6 8.3 6.8 6.9 8.2C5 10.1 5.2 14.1 7 17.2C8.2 19.3 9.7 20.5 11.1 20.1C11.7 19.9 12.3 19.9 12.9 20.1C14.3 20.5 15.8 19.3 17 17.2C18.8 14.1 19 10.1 17.1 8.2C15.7 6.8 13.8 6.6 12 7.2Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>`;
 
+const TOMATO_ICON_SVG = `
+<svg class="fruit-btn-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <path d="M12 3.5V7.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M7.5 6.8C9.1 6.4 10.7 6.9 12 7.8C13.3 6.9 14.9 6.4 16.5 6.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M9.6 10.3C10.3 9.1 11.1 8.3 12 7.8C12.9 8.3 13.7 9.1 14.4 10.3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M12 8.2C7.6 8.2 4.8 10.8 4.8 14.3C4.8 17.9 7.8 20.2 12 20.2C16.2 20.2 19.2 17.9 19.2 14.3C19.2 10.8 16.4 8.2 12 8.2Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>`;
+
 const GENERIC_FRUIT_ICON_SVG = `
 <svg class="fruit-btn-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
   <circle cx="12" cy="13.5" r="6.5" stroke="currentColor" stroke-width="1.8"/>
@@ -15,6 +23,7 @@ const GENERIC_FRUIT_ICON_SVG = `
 
 const ICON_MAP: Record<string, string> = {
   apple: APPLE_ICON_SVG,
+  tomato: TOMATO_ICON_SVG,
 };
 
 export const FALLBACK_FRUITS: FruitItem[] = [
@@ -22,6 +31,12 @@ export const FALLBACK_FRUITS: FruitItem[] = [
     id: "maca",
     name: "Maçã",
     icon: "apple",
+    enabled: true,
+  },
+  {
+    id: "tomate",
+    name: "Tomate",
+    icon: "tomato",
     enabled: true,
   },
 ];

@@ -11,7 +11,7 @@ import numpy as np
 import pytest
 from PIL import Image
 
-from app.config import get_labels_path, get_model_path
+from app.config import get_labels_path, get_model_path, get_tomate_model_path
 from app.services.classifier import (
     FruitQualityClassifier,
     PredictionSmoother,
@@ -188,7 +188,7 @@ def test_real_teachable_machine_model_if_present() -> None:
     model_path = get_model_path()
     labels_path = get_labels_path()
     if not model_path.is_file() or not labels_path.is_file():
-        pytest.skip("Artefatos keras_model.h5 / labels.txt não presentes no ambiente.")
+        pytest.skip("Artefatos maca.h5 / labels.txt não presentes no ambiente.")
 
     labels = load_labels(labels_path)
     assert len(labels) >= 2
@@ -198,6 +198,29 @@ def test_real_teachable_machine_model_if_present() -> None:
         labels_path=labels_path,
     )
     image = Image.new("RGB", (300, 240), (160, 45, 45))
+    result = classifier.predict_image(image)
+
+    assert result.label in classifier.labels
+    assert result.status in ("good", "bad", "uncertain")
+    assert 0.0 <= result.confidence <= 1.0
+    total_prob = sum(score.probability for score in result.scores)
+    assert total_prob == pytest.approx(1.0, abs=1e-3)
+
+
+def test_real_tomate_model_if_present() -> None:
+    model_path = get_tomate_model_path()
+    labels_path = get_labels_path()
+    if not model_path.is_file() or not labels_path.is_file():
+        pytest.skip("Artefatos tomate.h5 / labels.txt não presentes no ambiente.")
+
+    labels = load_labels(labels_path)
+    assert len(labels) >= 2
+
+    classifier = FruitQualityClassifier(
+        model_path=model_path,
+        labels_path=labels_path,
+    )
+    image = Image.new("RGB", (300, 240), (195, 45, 35))
     result = classifier.predict_image(image)
 
     assert result.label in classifier.labels
