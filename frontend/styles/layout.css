@@ -1,0 +1,294 @@
+.app-topbar {
+  background-color: var(--color-topbar-bg);
+  border-color: var(--color-border) !important;
+  padding-top: 0.75rem;
+  padding-bottom: 0.75rem;
+}
+
+.app-brand {
+  color: var(--color-brand);
+  font-weight: 700;
+  font-size: 1.25rem;
+  letter-spacing: -0.01em;
+}
+
+.app-brand:hover,
+.app-brand:focus {
+  color: var(--color-brand);
+}
+
+.app-brand-icon {
+  color: var(--color-brand);
+  flex-shrink: 0;
+}
+
+.app-brand-title {
+  color: var(--color-brand);
+}
+
+.app-main {
+  max-width: 960px;
+}
+
+.app-workspace {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.5rem;
+  align-items: start;
+  justify-items: center;
+}
+
+.app-camera-column {
+  width: 100%;
+  max-width: 420px;
+}
+
+.app-selector-column {
+  width: 100%;
+  max-width: 420px;
+}
+
+@media (min-width: 768px) {
+  .app-workspace {
+    grid-template-columns: 1fr minmax(300px, 420px) 1fr;
+    gap: 1.5rem;
+    justify-items: stretch;
+  }
+
+  .app-camera-column {
+    grid-column: 2;
+    max-width: 420px;
+    justify-self: center;
+  }
+
+  .app-selector-column {
+    grid-column: 3;
+    width: auto;
+    max-width: 180px;
+    justify-self: start;
+    align-self: start;
+  }
+}
+
+.camera-card {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  padding: 0.625rem;
+  box-shadow: var(--shadow-soft) !important;
+}
+
+.camera-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: calc(var(--radius-card) - 4px);
+  overflow: hidden;
+  background-color: var(--color-topbar-bg);
+  border: 1px solid var(--color-border);
+}
+
+.camera-video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background-color: var(--color-topbar-bg);
+}
+
+.camera-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  text-align: center;
+  background-color: rgba(247, 248, 244, 0.94);
+  transition: opacity 200ms ease;
+}
+
+.camera-overlay.is-hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.camera-status-text {
+  color: var(--color-text);
+  font-size: 0.95rem;
+  max-width: 26ch;
+}
+
+.camera-retry-btn {
+  background-color: var(--color-surface);
+  color: var(--color-brand);
+  border: 1px solid var(--color-brand);
+  border-radius: var(--radius-control);
+  font-weight: 600;
+  padding: 0.45rem 1rem;
+  transition: background-color 180ms ease, color 180ms ease;
+}
+
+.camera-retry-btn:hover,
+.camera-retry-btn:focus-visible {
+  background-color: var(--color-good-soft);
+  color: var(--color-brand);
+  border-color: var(--color-brand);
+}
+
+.fruit-selector-panel {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  padding: 1rem;
+  box-shadow: var(--shadow-soft) !important;
+}
+
+.fruit-selector-heading {
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-text-muted);
+  margin: 0 0 0.75rem 0;
+}
+
+.fruit-selector-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+}
+
+.fruit-btn {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.625rem;
+  width: 100%;
+  min-width: 132px;
+  padding: 0.75rem 1rem;
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius-control);
+  font-weight: 600;
+  font-size: 0.95rem;
+  transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease,
+    transform 120ms ease;
+}
+
+.fruit-btn:hover:not(:disabled),
+.fruit-btn:focus-visible:not(:disabled) {
+  background-color: var(--color-topbar-bg);
+  border-color: var(--color-brand);
+  color: var(--color-text);
+}
+
+.fruit-btn.is-selected {
+  background-color: var(--color-good-soft);
+  border-color: var(--color-brand);
+  color: var(--color-brand);
+}
+
+.fruit-btn:active:not(:disabled) {
+  transform: scale(0.99);
+}
+
+.fruit-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.fruit-btn-icon {
+  flex-shrink: 0;
+  color: currentColor;
+}
+
+.fruit-btn-sub {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--color-text-muted);
+}
+
+/* ===== Tema banca de verdureira ===== */
+.fruit-selector-panel {
+  position: relative;
+  padding-top: 1.75rem;
+  background-color: var(--color-awning-cream);
+  border-color: var(--color-crate-border);
+  overflow: hidden;
+}
+
+/* Toldo listrado no topo do painel */
+.fruit-selector-panel::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 0.9rem;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--color-awning-green) 0 18px,
+    var(--color-awning-cream) 18px 36px
+  );
+  border-bottom: 1px solid var(--color-crate-border);
+}
+
+.fruit-selector-heading {
+  color: var(--color-crate-dark);
+}
+
+/* Cada botão parece um caixotinho de feira */
+.fruit-btn {
+  background-color: var(--color-crate);
+  border-color: var(--color-crate-border);
+  border-bottom-width: 3px;
+  color: var(--color-text);
+}
+
+.fruit-btn:hover:not(:disabled),
+.fruit-btn:focus-visible:not(:disabled) {
+  background-color: #F1E6CF;
+  border-color: var(--color-crate-dark);
+}
+
+.fruit-btn.is-selected {
+  background-color: var(--color-good-soft);
+  border-color: var(--color-brand);
+  color: var(--color-brand);
+}
+
+/* Ícones coloridos: cor do traço + preenchimento suave por fruta */
+.fruit-btn-icon {
+  --fruit-fill: #EFE9DA;
+  --fruit-leaf: var(--color-leaf);
+  color: var(--color-crate-dark);
+  width: 28px;
+  height: 28px;
+}
+
+.fruit-btn[data-fruit-icon="apple"] .fruit-btn-icon {
+  color: var(--fruit-apple);
+  --fruit-fill: var(--fruit-apple-soft);
+}
+
+.fruit-btn[data-fruit-icon="tomato"] .fruit-btn-icon {
+  color: var(--fruit-tomato);
+  --fruit-fill: var(--fruit-tomato-soft);
+}
+
+.fruit-btn[data-fruit-icon="banana"] .fruit-btn-icon {
+  color: var(--fruit-banana);
+  --fruit-fill: var(--fruit-banana-soft);
+}
+
+.fruit-btn[data-fruit-icon="orange"] .fruit-btn-icon {
+  color: var(--fruit-orange);
+  --fruit-fill: var(--fruit-orange-soft);
+}
+
+/* Frutas "Em breve": mantêm a cor, só mais discretas */
+.fruit-btn:disabled {
+  opacity: 0.7;
+  filter: saturate(0.7);
+}

@@ -1,0 +1,162 @@
+.quality-meter-card {
+  width: 100%;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  padding: 1rem 1.125rem;
+  box-shadow: var(--shadow-soft) !important;
+  transition: background-color 240ms ease, border-color 240ms ease;
+}
+
+.quality-meter-card.is-good {
+  background-color: var(--color-good-soft);
+  border-color: var(--color-good);
+}
+
+.quality-meter-card.is-bad {
+  background-color: var(--color-bad-soft);
+  border-color: var(--color-bad);
+}
+
+.quality-meter-card.is-idle,
+.quality-meter-card.is-analyzing,
+.quality-meter-card.is-uncertain,
+.quality-meter-card.is-error {
+  background-color: var(--color-surface);
+  border-color: var(--color-border);
+}
+
+.meter-header {
+  margin-bottom: 0.625rem;
+}
+
+.meter-title {
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-text-muted);
+}
+
+.meter-badge {
+  display: inline-block;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  background-color: var(--color-neutral-soft);
+  color: var(--color-text-muted);
+  transition: background-color 220ms ease, color 220ms ease;
+}
+
+.quality-meter-card.is-good .meter-badge {
+  background-color: var(--color-good);
+  color: var(--color-surface);
+}
+
+.quality-meter-card.is-bad .meter-badge {
+  background-color: var(--color-bad);
+  color: var(--color-surface);
+}
+
+.quality-meter-card.is-analyzing .meter-badge,
+.quality-meter-card.is-uncertain .meter-badge {
+  background-color: var(--color-topbar-bg);
+  color: var(--color-text);
+}
+
+.meter-scale {
+  display: grid;
+  grid-template-columns: 1fr 2px 1fr;
+  align-items: center;
+  height: 14px;
+  border-radius: 999px;
+  overflow: hidden;
+  background-color: var(--color-neutral-soft);
+  border: 1px solid var(--color-border);
+}
+
+.meter-half {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+}
+
+.meter-center-divider {
+  width: 2px;
+  height: 100%;
+  background-color: var(--color-border);
+}
+
+.meter-fill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 0%;
+  transition: width 260ms ease, background-color 260ms ease;
+}
+
+.meter-fill-bad {
+  right: 0;
+  background-color: var(--color-bad);
+  border-top-left-radius: 999px;
+  border-bottom-left-radius: 999px;
+}
+
+.meter-fill-good {
+  left: 0;
+  background-color: var(--color-good);
+  border-top-right-radius: 999px;
+  border-bottom-right-radius: 999px;
+}
+
+.meter-poles {
+  margin-top: 0.35rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--color-text-muted);
+}
+
+.meter-pole-bad {
+  color: var(--color-bad);
+}
+
+.meter-pole-good {
+  color: var(--color-good);
+}
+
+.meter-message {
+  font-size: 0.98rem;
+  font-weight: 600;
+  color: var(--color-text);
+  transition: color 220ms ease;
+}
+
+.quality-meter-card.is-good .meter-message {
+  color: var(--color-good);
+}
+
+.quality-meter-card.is-bad .meter-message {
+  color: var(--color-bad);
+}
+
+.quality-meter-card.is-idle .meter-message,
+.quality-meter-card.is-uncertain .meter-message {
+  font-weight: 500;
+  color: var(--color-text-muted);
+}
+
+.meter-confidence {
+  font-size: 1.05rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+
+.quality-meter-card.is-good .meter-confidence {
+  color: var(--color-good);
+}
+
+.quality-meter-card.is-bad .meter-confidence {
+  color: var(--color-bad);
+}

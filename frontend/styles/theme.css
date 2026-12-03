@@ -1,0 +1,52 @@
+:root {
+  --color-bg: #F7F8F4;
+  --color-surface: #FFFFFF;
+  --color-topbar-bg: #EEF3EC;
+  --color-border: #DCE3D8;
+  --color-brand: #4A7C59;
+  --color-text: #2F3A32;
+  --color-text-muted: #6C786F;
+  --color-good: #5B8A67;
+  --color-good-soft: #E6F0E8;
+  --color-bad: #C46D5E;
+  --color-bad-soft: #F6E6E3;
+  --color-neutral: #8F968C;
+
+  --color-neutral-soft: #EFECE6;
+  /* Paleta da banca de verdureira */
+  --color-awning-green: #A9C7A3;
+  --color-awning-cream: #FBF6E9;
+  --color-crate: #E9DCC3;
+  --color-crate-border: #CDB992;
+  --color-crate-dark: #8A6F45;
+  --color-leaf: #5B8A67;
+
+  --fruit-apple: #B85450;
+  --fruit-apple-soft: #F2C9C4;
+  --fruit-tomato: #C9503F;
+  --fruit-tomato-soft: #F5C2B6;
+  --fruit-banana: #B8962E;
+  --fruit-banana-soft: #F6E7A6;
+  --fruit-orange: #C97A2B;
+  --fruit-orange-soft: #F7D3A3;
+
+  --radius-card: 16px;
+  --radius-control: 12px;
+  --shadow-soft: 0 4px 16px rgba(47, 58, 50, 0.05);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}

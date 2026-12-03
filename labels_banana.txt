@@ -1,0 +1,2 @@
+0 banana_boa
+1 banana_ruim
